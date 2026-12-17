@@ -1,0 +1,160 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SealedClear. Bids stay sealed. Only the clearing price clears.</title>
+<style>
+  :root{--bg:#0b0f14;--card:#131a22;--line:#243040;--text:#e8eef4;--muted:#93a5b5;--acc:#f0b90b;--ok:#3fb97f}
+  *{box-sizing:border-box} body{margin:0;font-family:system-ui,sans-serif;background:var(--bg);color:var(--text)}
+  main{max-width:960px;margin:0 auto;padding:32px 20px 64px}
+  h1{font-size:40px;margin:0 0 8px} h1 span{color:var(--acc)}
+  .sub{color:var(--muted);font-size:18px;max-width:720px;line-height:1.5}
+  .grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:24px}
+  @media(max-width:760px){.grid{grid-template-columns:1fr}}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px}
+  .card h2{margin:0 0 12px;font-size:18px}
+  label{display:block;color:var(--muted);font-size:13px;margin:10px 0 4px}
+  input,select{width:100%;padding:10px;border-radius:8px;border:1px solid var(--line);background:#0d1319;color:var(--text)}
+  button{background:var(--acc);color:#111;border:0;border-radius:8px;padding:10px 16px;font-weight:700;cursor:pointer;margin-top:14px}
+  button.ghost{background:transparent;color:var(--text);border:1px solid var(--line)}
+  pre{white-space:pre-wrap;word-break:break-word;background:#0d1319;border:1px solid var(--line);border-radius:8px;padding:12px;font-size:13px;min-height:120px}
+  .tabs button{margin:0 6px 10px 0}
+  .tabs button.on{background:var(--acc);color:#111}
+  table{width:100%;border-collapse:collapse;font-size:14px}
+  td,th{border-bottom:1px solid var(--line);padding:8px;text-align:left;vertical-align:top}
+  .warn{border-color:#6b5510;background:#1c1708}
+  .ok{color:var(--ok)} .muted{color:var(--muted)}
+</style>
+</head>
+<body>
+<main>
+  <h1>Sealed<span>Clear</span></h1>
+  <p class="sub">Sealed-bid allocation on BNB Smart Chain testnet with Zama FHE.
+  Every bid is encrypted. The contract finds the winner and the second price on
+  ciphertext. Only the winner and the clearing price are ever revealed.
+  Losing bids stay sealed forever, and so does the winning bid.</p>
+
+  <div class="card warn">
+    <h2>Honest status</h2>
+    <p class="muted">This page runs the local mirror of the contract rules so judges can
+    try the full flow with no wallet and no funds. It is not FHE in the browser.
+    The Solidity contract compiles against @fhevm/solidity 0.14.9 with the BSC
+    config, and the client code uses the @zama-fhe/sdk bscTestnet preset
+    (chain 97, shared testnet relayer, no API key).
+    The contract is <strong>live on BSC testnet</strong> at
+    0xAcC6aC572126FD5e888FAd24776263F2DAd475b1. Two live lots ran three sealed
+    bids each through the Zama relayer, revealed only winner index and clearing
+    price, and lot 2 completed payment on chain.</p>
+  </div>
+
+  <div class="grid">
+    <section class="card">
+      <h2>Lot: 1 allocated slot, reserve 0.100 tBNB</h2>
+      <label>Bidder</label>
+      <select id="who">
+        <option>0xAlice</option><option>0xBob</option><option>0xCarol</option><option>0xDave</option>
+      </select>
+      <label>Your sealed bid, in tBNB</label>
+      <input id="amt" type="number" step="0.001" min="0" value="0.420">
+      <button id="bid">Place sealed bid</button>
+      <button id="close" class="ghost">Close bidding and reveal</button>
+      <button id="pay" class="ghost">Winner pays clearing price</button>
+      <button id="reset" class="ghost">Reset demo</button>
+      <p id="msg" class="muted"></p>
+    </section>
+
+    <section class="card">
+      <h2>Who sees what</h2>
+      <div class="tabs">
+        <button data-view="observer" class="on">Chain observer</button>
+        <button data-view="bidder">Me as bidder</button>
+        <button data-view="auditor">Auditor</button>
+      </div>
+      <pre id="view"></pre>
+    </section>
+  </div>
+
+  <section class="card" style="margin-top:16px">
+    <h2>Trust shift, stated plainly</h2>
+    <table>
+      <tr><th>Data</th><th>Public</th><th>Who can decrypt</th></tr>
+      <tr><td>Bidder addresses, timing, bidder count</td><td>Yes</td><td>Everyone. This is confidentiality, not anonymity.</td></tr>
+      <tr><td>Each bid amount</td><td>No, ciphertext handle only</td><td>That bidder only.</td></tr>
+      <tr><td>Winning bid amount</td><td>No</td><td>Winner, plus the optional auditor after close.</td></tr>
+      <tr><td>Winner identity and clearing price</td><td>After close only</td><td>Everyone, via KMS signed public decryption.</td></tr>
+      <tr><td>Reserve, rules, payment</td><td>Yes</td><td>Everyone.</td></tr>
+    </table>
+    <p class="muted">Trusted parties: the Zama coprocessor network computes on ciphertext,
+    and the threshold KMS can decrypt only what the ACL allows. No single party holds a
+    master key. ACL grants are permanent, so the contract grants the minimum:
+    own bid to each bidder, winning bid to the auditor at close, nothing to the seller.
+    Bids are not escrowed, because a public deposit would leak an upper bound on the bid.
+    The winner gets a claim right with a payment deadline instead.</p>
+  </section>
+</main>
+
+<script type="module">
+import { SealedClearEngine, formatMicro, WEI_PER_MICRO } from "./src/engine.mjs";
+
+let engine, view = "observer";
+const $ = (id) => document.getElementById(id);
+
+function reset() {
+  engine = new SealedClearEngine({
+    seller: "0xSeller", auditor: "0xAuditor",
+    reserveMicro: 100000n, deadline: Date.now() + 3600_000,
+  });
+  $("msg").textContent = "Bidding open. Try Alice 0.420, Bob 0.610, Carol 0.530, then close.";
+  render();
+}
+function render() {
+  let data;
+  try {
+    if (view === "observer") data = engine.observerView();
+    else if (view === "bidder") data = engine.bidderView($("who").value);
+    else data = engine.auditorView("0xAuditor");
+  } catch (e) { data = { note: e.message }; }
+  if (data.clearingMicro) data.clearing = formatMicro(data.clearingMicro) + " tBNB";
+  if (data.myBidMicro) data.myBid = formatMicro(data.myBidMicro) + " tBNB";
+  if (data.winningBidMicro) data.winningBid = formatMicro(data.winningBidMicro) + " tBNB";
+  $("view").textContent = JSON.stringify(data, null, 2);
+}
+document.querySelectorAll(".tabs button").forEach((b) => {
+  b.onclick = () => {
+    view = b.dataset.view;
+    document.querySelectorAll(".tabs button").forEach((x) => x.classList.toggle("on", x === b));
+    render();
+  };
+});
+$("who").onchange = render;
+$("bid").onclick = () => {
+  try {
+    const micro = BigInt(Math.round(parseFloat($("amt").value) * 1_000_000));
+    const r = engine.placeBid($("who").value, micro);
+    $("msg").innerHTML = `<span class="ok">Sealed bid placed.</span> Only you can decrypt it. Eligible above reserve: ${r.eligible}`;
+  } catch (e) { $("msg").textContent = e.message; }
+  render();
+};
+$("close").onclick = () => {
+  try {
+    engine.deadline = Date.now() - 1;
+    const r = engine.close();
+    $("msg").innerHTML = r.winner
+      ? `<span class="ok">Revealed:</span> ${r.winner} wins and pays the clearing price ${formatMicro(r.clearingMicro)} tBNB. Every bid amount stays sealed.`
+      : "No eligible bid. Lot unsold.";
+  } catch (e) { $("msg").textContent = e.message; }
+  render();
+};
+$("pay").onclick = () => {
+  try {
+    const r = engine.pay(engine.winner, engine.clearingMicro * WEI_PER_MICRO);
+    $("msg").innerHTML = `<span class="ok">Paid.</span> ${formatMicro(engine.clearingMicro)} tBNB to ${r.to}.`;
+  } catch (e) { $("msg").textContent = e.message; }
+  render();
+};
+$("reset").onclick = reset;
+reset();
+</script>
+</body>
+</html>

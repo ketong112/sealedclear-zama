@@ -1,0 +1,26 @@
+# X DRAFT FINAL - GERBANG IZIN EKSPLISIT
+JANGAN POSTING sebelum user memberi izin eksplisit untuk posting ini,
+dengan platform X, handle akun utama yang cocok dengan akun login,
+dan teks persis di bawah ditunjukkan ke user. Izin garapan bukan izin posting.
+
+---
+
+Sealed bid auctions on a public chain reveal every bid, or trust an auctioneer.
+
+SealedClear does neither. Bids are encrypted with Zama FHE on BNB Chain testnet. The contract finds the winner and second price on ciphertext. Only the winner and clearing price are ever revealed.
+
+Losing bids stay sealed forever. So does the winning bid.
+
+Live on BSC testnet (chain 97): 0xAcC6aC572126FD5e888FAd24776263F2DAd475b1
+Lot 2 completed to Paid, clearing 530 micro. 16 tests pass.
+
+Built for the BNB Privacy Hackathon, Zama track.
+
+[SESUDAH APPROVAL: website link]
+[SESUDAH APPROVAL: video link]
+[SESUDAH APPROVAL: codebase link]
+
+---
+Limit jujur (tetap, untuk konteks user, bukan bagian post): bid live kecil,
+wallet ephemeral didanai seller, bid tidak di escrow, mirror lokal bukan FHE,
+lot 1 sekitar 0.0298 tBNB nyangkut di wallet ephemeral.

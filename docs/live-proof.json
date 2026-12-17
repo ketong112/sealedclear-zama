@@ -1,0 +1,109 @@
+{
+  "chainId": 97,
+  "contract": "0xAcC6aC572126FD5e888FAd24776263F2DAd475b1",
+  "seller": "0x627d592c2C23681119Ccc68211F1520A92a71A23",
+  "txs": {
+    "fundBidder1": {
+      "hash": "0x8a0f81405c1fafe617c53bd39279227edea353a97f84dbe1fe6768f971f8e18b",
+      "block": 149057678,
+      "gasUsed": "21000",
+      "status": 1
+    },
+    "fundBidder2": {
+      "hash": "0x24563c815029160fafdcd709dc755120859bf7939da0447ad6c56a592be3a71f",
+      "block": 149057755,
+      "gasUsed": "21000",
+      "status": 1
+    },
+    "fundBidder3": {
+      "hash": "0xbac4c811a1b03104f0cb07f99792929467cee3c3c265d8535da23aff08ac1fe4",
+      "block": 149057810,
+      "gasUsed": "21000",
+      "status": 1
+    },
+    "createLot": {
+      "hash": "0x17c144429033b1043cb1c5396b2fbf97ab55bcb99ebfacf7da216c5fe3049cc7",
+      "block": 149057865,
+      "gasUsed": "320147",
+      "status": 1
+    },
+    "placeBid1": {
+      "hash": "0x5506dc4594ce62e682770cdef990081edaaf6ad86fb1cb3044221e4f73f1c068",
+      "block": 149057876,
+      "gasUsed": "703589",
+      "status": 1
+    },
+    "placeBid2": {
+      "hash": "0x02266407b7792e43147c7c405d3cadaef66c9f81566c5a62b29d1be2a00b9a91",
+      "block": 149057887,
+      "gasUsed": "688501",
+      "status": 1
+    },
+    "placeBid3": {
+      "hash": "0x012369b471b2b55ff84fc029dc0c3c9f1bee0082a99e42e365208613a8e6dc08",
+      "block": 149057898,
+      "gasUsed": "688489",
+      "status": 1
+    },
+    "close": {
+      "hash": "0x61c9a3abf75d3d7d7a262f9e57a024926858b05690c574f68aab870fba58a671",
+      "block": 149058548,
+      "gasUsed": "141423",
+      "status": 1
+    },
+    "finalize": {
+      "hash": "0xa74704a189cd144d67290d60760724962e7941bcf5c5fdd6b6dde6c71f11bf8a",
+      "block": 149058574,
+      "gasUsed": "408355",
+      "status": 1
+    },
+    "pay": {
+      "hash": "0x6e028c9809c9c603331bfbefb217ab5ed266cc3db6c491dfe6849cc347a04314",
+      "block": 149058586,
+      "gasUsed": "46951",
+      "status": 1
+    },
+    "sweepBidder1": {
+      "hash": "0x16a99de6cc6023a183f2aa28542c817eb4338edbb5339aa6691f44fa90cd251b",
+      "block": 149058598,
+      "gasUsed": "21000",
+      "status": 1
+    },
+    "sweepBidder2": {
+      "hash": "0x0e8f11893c38b53a714576d6d14ce4e0f6e77737bf9267fe9b107a28f7f76305",
+      "block": 149058609,
+      "gasUsed": "21000",
+      "status": 1
+    },
+    "sweepBidder3": {
+      "hash": "0x18640e430728f140611077abb4980afe467bba3f6ee26f38137619e55786898d",
+      "block": 149058612,
+      "gasUsed": "21000",
+      "status": 1
+    }
+  },
+  "bidders": [
+    "0x94CaC3E521155c58149Ee19cA11384866cfB6Fa4",
+    "0xF3CF8Fc2dF9E5BBF0EFf82CEECdFD7E7C9502836",
+    "0xd43665440d3eB9E816ff23d7456f4eA1E6E5929d"
+  ],
+  "bidHandles": [
+    "0x335be9b7dc65b5378da622d23708731e1d5a9182ac0000000000000000610500",
+    "0x6ea368620ab7f548afb562de651dd7bd46efc41a8e0000000000000000610500",
+    "0xa9952cbb1d1e8f38b85aad8155f0e5b87eff777d6f0000000000000000610500"
+  ],
+  "lotId": "2",
+  "handles": {
+    "winnerIndexHandle": "0x9224ba097ff2bed959085007957a5e932c98d97d70ff00000000000000610500",
+    "clearingHandle": "0x9d5d03017125eff62053e46d407bca81e6e40e723aff00000000000000610500"
+  },
+  "clearValues": [
+    "2",
+    "530"
+  ],
+  "winner": "0xF3CF8Fc2dF9E5BBF0EFf82CEECdFD7E7C9502836",
+  "clearingMicro": "530",
+  "phaseAfterFinalize": 2,
+  "phaseAfterPay": 3,
+  "sellerBalanceAfter": "0.2620375778"
+}
